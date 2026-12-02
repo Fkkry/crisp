@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0B0C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="crisp">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+<title>crisp</title>
+</head>
+<body>
+<main id="app">
+  <header class="top">
+    <div class="logo">crisp<span>.</span></div>
+    <button id="settingsBtn" class="icon-btn" aria-label="Settings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"></path></svg>
+    </button>
+  </header>
+
+  <section id="preview" class="preview">
+    <input id="fileInput" type="file" accept="video/*" hidden>
+    <button id="pickBtn" class="pick">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+      <span>Choose a video</span>
+    </button>
+    <video id="video" playsinline muted loop hidden></video>
+    <div id="badges" class="badges" hidden></div>
+    <div id="meta" class="meta" hidden><span id="metaName"></span><span id="metaInfo"></span></div>
+    <button id="swapBtn" class="swap" hidden>Change</button>
+  </section>
+
+  <section>
+    <div class="label">Export for</div>
+    <div class="targets" id="targets">
+      <button data-t="wa" class="chip on">WA Status</button>
+      <button data-t="ig" class="chip">IG Story</button>
+      <button data-t="tt" class="chip">TikTok</button>
+    </div>
+  </section>
+
+  <section class="spec">
+    <div><div class="k">Resolution</div><div class="v" id="specRes">–</div></div>
+    <div><div class="k">Frame rate</div><div class="v" id="specFps">–</div></div>
+    <div><div class="k">Codec · bitrate</div><div class="v" id="specCodec">–</div></div>
+    <div><div class="k">Est. size</div><div class="v accent" id="specSize">–</div></div>
+  </section>
+
+  <section class="toggles">
+    <label class="row"><span id="splitLabel">Split into 60s parts</span><input id="splitToggle" type="checkbox" checked></label>
+    <label class="row" id="hdrRow"><span>HDR → SDR tone-map</span><input id="hdrToggle" type="checkbox" checked></label>
+  </section>
+
+  <section class="tools">
+    <button id="trimBtn" class="tool">Trim</button>
+    <button id="cropBtn" class="tool" aria-pressed="false">Crop 9:16</button>
+    <button class="tool soon" data-soon="Text">Text</button>
+    <button class="tool soon" data-soon="Music">Music</button>
+  </section>
+
+  <div class="grow"></div>
+  <button id="goBtn" class="go" disabled>Optimise &amp; Share</button>
+</main>
+
+<!-- Progress -->
+<div id="progress" class="overlay" hidden>
+  <div class="prog-card">
+    <div class="prog-title" id="progTitle">Optimising…</div>
+    <div class="bar"><div id="progBar"></div></div>
+    <div class="prog-sub" id="progSub">0%</div>
+    <div class="prog-note">Keep crisp open until it finishes.</div>
+    <button id="cancelBtn" class="ghost">Cancel</button>
+  </div>
+</div>
+
+<!-- Results -->
+<div id="results" class="sheet-wrap" hidden>
+  <div class="sheet">
+    <div class="sheet-head"><div class="sheet-title">Ready</div><button id="resultsClose" class="ghost small">Done</button></div>
+    <div id="resultList" class="result-list"></div>
+    <button id="shareAllBtn" class="go">Share all</button>
+    <div class="hint">Tip: for WhatsApp <b>chats</b>, send the original as a Document for full quality.</div>
+  </div>
+</div>
+
+<!-- Trim -->
+<div id="trimSheet" class="sheet-wrap" hidden>
+  <div class="sheet">
+    <div class="sheet-head"><div class="sheet-title">Trim</div><button id="trimDone" class="ghost small">Done</button></div>
+    <label class="slider"><span>Start <b id="trimStartLbl">0:00</b></span><input id="trimStart" type="range" min="0" max="1" step="0.05" value="0"></label>
+    <label class="slider"><span>End <b id="trimEndLbl">0:00</b></span><input id="trimEnd" type="range" min="0" max="1" step="0.05" value="1"></label>
+    <button id="trimReset" class="ghost">Reset</button>
+  </div>
+</div>
+
+<!-- Settings -->
+<div id="settingsSheet" class="sheet-wrap" hidden>
+  <div class="sheet">
+    <div class="sheet-head"><div class="sheet-title" id="setTitle">WA Status settings</div><button id="settingsDone" class="ghost small">Done</button></div>
+    <label class="field"><span>Resolution (short side)</span>
+      <select id="setRes"><option value="720">720p</option><option value="1080">1080p</option><option value="1440">1440p</option><option value="2160">4K (2160p)</option></select></label>
+    <label class="field"><span>Frame rate</span>
+      <select id="setFps"><option value="24">24</option><option value="25">25</option><option value="30">30</option><option value="60">60</option><option value="0">Same as original</option></select></label>
+    <label class="field"><span>Codec</span>
+      <select id="setCodec"><option value="avc">H.264 (most compatible)</option><option value="hevc">HEVC / H.265</option></select></label>
+    <label class="slider"><span>Video bitrate <b id="setMbpsLbl">6 Mbps</b></span><input id="setMbps" type="range" min="1" max="40" step="0.5" value="6"></label>
+    <label class="field"><span>Split length</span>
+      <select id="setSplit"><option value="15">15 s</option><option value="30">30 s</option><option value="60">60 s</option><option value="90">90 s</option><option value="180">3 min</option><option value="600">10 min</option></select></label>
+    <button id="setReset" class="ghost">Reset this preset</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
